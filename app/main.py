@@ -23,7 +23,7 @@ def main():
 
 
 def command_valid(command: str):
-    valid_commands = ['exit']
+    valid_commands = ['exit', 'echo']
 
     if command in valid_commands:
         return True;
