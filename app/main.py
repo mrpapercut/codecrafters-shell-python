@@ -2,13 +2,13 @@ import sys
 
 
 def main():
-    # TODO: Uncomment the code below to pass the first stage
-    sys.stdout.write("$ ")
+    while True:
+        sys.stdout.write("$ ")
 
-    command = input()
+        command = input()
 
-    if not command_valid(command):
-        write_response('{}: command not found'.format(command))
+        if not command_valid(command):
+            write_response('{}: command not found\n'.format(command))
 
 def command_valid(command: str):
     return False
