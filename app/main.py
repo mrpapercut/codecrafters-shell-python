@@ -9,15 +9,17 @@ def main():
     while isRunning:
         sys.stdout.write("$ ")
 
-        command = input()
+        inp = input()
+
+        command, *args = inp.split(" ", 1)
 
         if command == '':
             continue
 
         if not command_valid(command):
-            write_response('{}: command not found\n'.format(command))
+            write_response('{}: command not found'.format(command))
         else:
-            handle_command(command)
+            handle_command(command, args)
 
 
 def command_valid(command: str):
@@ -29,14 +31,16 @@ def command_valid(command: str):
     return False
 
 
-def handle_command(command: str):
+def handle_command(command: str, args: list[str]):
     if command == 'exit':
         global isRunning
         isRunning = False
+    elif command == 'echo':
+        write_response(' '.join(args))
 
 
 def write_response(message: str):
-    sys.stdout.write(message)
+    print(message)
 
 
 if __name__ == "__main__":
