@@ -62,7 +62,7 @@ class REPL:
 
         execution_paths = self.get_execution_paths()
         for path in execution_paths:
-            full_path = os.sep.join(path, args[0])
+            full_path = os.sep.join([path, args[0]])
 
             if os.access(full_path, os.F_OK | os.X_OK):
                 self.write_response('{} is {}'.format(args[0], full_path))
