@@ -1,4 +1,4 @@
-from REPL import REPL
+from app.REPL import REPL
 
 isRunning = False
 
