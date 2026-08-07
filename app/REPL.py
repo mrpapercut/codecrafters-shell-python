@@ -1,4 +1,5 @@
 import os
+import shlex
 import subprocess
 import sys
 
@@ -17,7 +18,7 @@ class REPL:
 
             inp = input()
 
-            command, *args = inp.split(" ", 1)
+            command, *args = shlex.split(inp)
 
             if command == '':
                 continue
@@ -32,6 +33,10 @@ class REPL:
 
     def write_response(self, message: str) -> None:
         print(message)
+
+
+    def write_raw(self, message: str) -> None:
+        sys.stdout.write(message)
 
 
     def is_builtin_command(self, command: str) -> bool:
@@ -76,10 +81,11 @@ class REPL:
 
     def handle_executable(self, command: str, args: list[str]) -> None:
         executable_path = self.get_executable_path(command)
+        full_command = [executable_path, *args]
 
-        process = subprocess.run([executable_path, *args], encoding='utf8', capture_output=True)
+        process = subprocess.run(full_command, encoding='utf8', capture_output=True)
 
-        self.write_response(str(process.stdout))
+        self.write_raw(str(process.stdout))
 
 
     def handle_type(self, args: list[str]) -> None:
