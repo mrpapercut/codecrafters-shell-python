@@ -1,4 +1,6 @@
 import os
+from pathlib import Path
+import re
 import shlex
 import subprocess
 import sys
@@ -6,7 +8,7 @@ import sys
 
 class REPL:
     isRunning: bool = False
-    builtin_commands: list[str] = ['exit', 'echo', 'type', 'pwd']
+    builtin_commands: list[str] = ['exit', 'echo', 'type', 'pwd', 'cd']
 
     history_commands: list[str] = []
     history_paths: list[str] = []
@@ -24,7 +26,7 @@ class REPL:
 
             inp = input()
 
-            command, *args = shlex.split(inp)
+            command, *args = shlex.split(inp, posix=False)
 
             if command == '':
                 continue
@@ -65,10 +67,16 @@ class REPL:
             self.handle_type(args)
         elif command == 'pwd':
             self.write_response(self.history_paths[len(self.history_paths) - 1])
+        elif command == 'cd':
+            self.handle_change_directory(args)
+
+
+    def get_current_directory(self) -> str:
+        return self.history_paths[len(self.history_paths) - 1]
 
 
     def get_execution_paths(self) -> list[str]:
-        return os.environ['PATH'].split(os.pathsep)
+        return [self.get_current_directory(), *os.environ['PATH'].split(os.pathsep)]
 
 
     def get_executable_path(self, command: str) -> str:
@@ -113,3 +121,21 @@ class REPL:
             return
 
         self.write_response('{} is {}'.format(args[0], executable_path))
+
+
+    def handle_change_directory(self, args: list[str]) -> None:
+        if len(args) == 0 or args[0] == '~':
+            self.history_paths.append(str(Path.home()))
+            return
+
+        argpath: Path
+        if args[0].startswith('/') or re.search('^[a-zA-Z]:', args[0]) is not None:
+            argpath = Path(args[0]).resolve()
+        else:
+            argpath = Path(self.get_current_directory(), args[0]).resolve()
+
+        if not os.path.isdir(argpath):
+            self.write_response('cd: {}: No such file or directory'.format(argpath))
+            return
+
+        self.history_paths.append(str(argpath))
