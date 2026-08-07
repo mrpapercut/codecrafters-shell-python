@@ -5,10 +5,15 @@ import sys
 
 
 class REPL:
-    isRunning = False
-    builtin_commands = ['exit', 'echo', 'type']
+    isRunning: bool = False
+    builtin_commands: list[str] = ['exit', 'echo', 'type', 'pwd']
+
+    history_commands: list[str] = []
+    history_paths: list[str] = []
 
     def __init__(self) -> None:
+        self.history_paths.append(os.path.abspath(os.curdir))
+
         pass
 
 
@@ -58,6 +63,8 @@ class REPL:
             self.write_response(' '.join(args))
         elif command == 'type':
             self.handle_type(args)
+        elif command == 'pwd':
+            self.write_response(self.history_paths[len(self.history_paths) - 1])
 
 
     def get_execution_paths(self) -> list[str]:
