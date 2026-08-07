@@ -1,4 +1,5 @@
 import os
+import subprocess
 import sys
 
 
@@ -6,11 +7,11 @@ class REPL:
     isRunning = False
     builtin_commands = ['exit', 'echo', 'type']
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.isRunning = True
 
 
-    def start_loop(self):
+    def start_loop(self) -> None:
         while self.isRunning:
             sys.stdout.write("$ ")
 
@@ -21,20 +22,26 @@ class REPL:
             if command == '':
                 continue
 
-            if not self.is_builtin_command(command):
-                self.write_response('{}: command not found'.format(command))
+            if self.is_builtin_command(command):
+                self.handle_builtin_command(command, args)
+            elif self.is_executable(command):
+                self.handle_executable(command, args)
             else:
-                self.handle_command(command, args)
+                self.write_response('{}: command not found'.format(command))
 
 
-    def is_builtin_command(self, command: str):
+    def write_response(self, message: str) -> None:
+        print(message)
+
+
+    def is_builtin_command(self, command: str) -> bool:
         if command in self.builtin_commands:
             return True;
 
         return False
 
 
-    def handle_command(self, command: str, args: list[str]):
+    def handle_builtin_command(self, command: str, args: list[str]) -> None:
         if command == 'exit':
             self.isRunning = False
         elif command == 'echo':
@@ -43,16 +50,39 @@ class REPL:
             self.handle_type(args)
 
 
-    def write_response(self, message: str):
-        print(message)
+    def get_execution_paths(self) -> list[str]:
+        return os.environ['PATH'].split(os.pathsep)
 
 
-    def get_execution_paths(self):
-        path = os.environ['PATH']
-        return path.split(os.pathsep)
+    def get_executable_path(self, command: str) -> str:
+        execution_paths = self.get_execution_paths()
+        for path in execution_paths:
+            full_path = os.sep.join([path, command])
+
+            if os.name == 'nt' and not full_path.endswith('.exe'):
+                full_path = full_path + '.exe'
+
+            if os.access(full_path, os.F_OK | os.X_OK):
+                return full_path
+
+        return ''
 
 
-    def handle_type(self, args: list[str]):
+    def is_executable(self, command: str) -> bool:
+        executable_path = self.get_executable_path(command)
+
+        return executable_path != ''
+
+
+    def handle_executable(self, command: str, args: list[str]) -> None:
+        executable_path = self.get_executable_path(command)
+
+        process = subprocess.run([executable_path, *args], encoding='utf8', capture_output=True)
+
+        self.write_response(str(process.stdout))
+
+
+    def handle_type(self, args: list[str]) -> None:
         if len(args) == 0:
             return
 
@@ -60,12 +90,9 @@ class REPL:
             self.write_response('{} is a shell builtin'.format(args[0]))
             return
 
-        execution_paths = self.get_execution_paths()
-        for path in execution_paths:
-            full_path = os.sep.join([path, args[0]])
+        executable_path = self.get_executable_path(args[0])
+        if executable_path == '':
+            self.write_response('{}: not found'.format(args[0]))
+            return
 
-            if os.access(full_path, os.F_OK | os.X_OK):
-                self.write_response('{} is {}'.format(args[0], full_path))
-                return
-
-        self.write_response('{}: not found'.format(args[0]))
+        self.write_response('{} is {}'.format(args[0], executable_path))
