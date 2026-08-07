@@ -1,8 +1,16 @@
+import shlex
+import sys
+
 from app.REPL import REPL
 
 def main():
     repl = REPL()
-    repl.start_loop()
+
+    if len(sys.argv) == 1:
+        repl.start_loop()
+    else:
+        command, *args = sys.argv[1:]
+        repl.process_command(command, args)
 
 
 if __name__ == "__main__":

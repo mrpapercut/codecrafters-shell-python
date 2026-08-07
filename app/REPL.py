@@ -9,10 +9,11 @@ class REPL:
     builtin_commands = ['exit', 'echo', 'type']
 
     def __init__(self) -> None:
-        self.isRunning = True
+        pass
 
 
     def start_loop(self) -> None:
+        self.isRunning = True
         while self.isRunning:
             sys.stdout.write("$ ")
 
@@ -23,12 +24,7 @@ class REPL:
             if command == '':
                 continue
 
-            if self.is_builtin_command(command):
-                self.handle_builtin_command(command, args)
-            elif self.is_executable(command):
-                self.handle_executable(command, args)
-            else:
-                self.write_response('{}: command not found'.format(command))
+            self.process_command(command, args)
 
 
     def write_response(self, message: str) -> None:
@@ -37,6 +33,15 @@ class REPL:
 
     def write_raw(self, message: str) -> None:
         sys.stdout.write(message)
+
+
+    def process_command(self, command: str, args: list[str]) -> None:
+        if self.is_builtin_command(command):
+            self.handle_builtin_command(command, args)
+        elif self.is_executable(command):
+            self.handle_executable(command, args)
+        else:
+            self.write_response('{}: command not found'.format(command))
 
 
     def is_builtin_command(self, command: str) -> bool:
