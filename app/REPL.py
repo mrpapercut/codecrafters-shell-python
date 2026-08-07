@@ -80,8 +80,7 @@ class REPL:
 
 
     def handle_executable(self, command: str, args: list[str]) -> None:
-        executable_path = self.get_executable_path(command)
-        full_command = [executable_path, *args]
+        full_command = [command, *args]
 
         process = subprocess.run(full_command, encoding='utf8', capture_output=True)
 
